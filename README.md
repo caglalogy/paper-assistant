@@ -78,8 +78,8 @@ The model list is `MODELS` in `src/runner.py`.
 
 ## Blog posts
 
-- TODO: link to part 1
-- TODO: link to part 2
+1. [I asked an LLM the same question 40 times. It gave the same wrong answer 35 times.](https://caglasener.substack.com/p/i-asked-an-llm-the-same-question)
+2. [Dear model, please return valid JSON. Amen.](https://caglasener.substack.com/p/dear-model-please-return-valid-json)
 
 ## License
 
