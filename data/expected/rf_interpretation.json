@@ -1,0 +1,13 @@
+{
+  "paper_type": "benchmark",
+  "task": "model interpretability",
+  "method_name": null,
+  "datasets": [],
+  "results": [],
+  "code_available": null,
+  "top_methods": [
+        {"method": "SLIM", "scope": "regression"},
+        {"method": "inTrees", "scope": "classification"}
+    ]
+}
+
