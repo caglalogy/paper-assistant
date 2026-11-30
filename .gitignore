@@ -2,3 +2,4 @@
 .venv/
 runs/
 .DS_Store
+.cache/
