@@ -1,5 +1,16 @@
+# Secrets
 .env
+
+# Environment
 .venv/
-runs/
-.DS_Store
+
+# Generated output
 .cache/
+runs/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
