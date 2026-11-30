@@ -1,8 +1,8 @@
 import json
 from schema import PaperRecord
-import os
-from dotenv import load_dotenv
-from openai import OpenAI
+
+from llm import call_model
+
 from pydantic import ValidationError    
 
 with open("data/abstracts/rf_interpretation.txt", encoding="utf-8") as f:
@@ -24,6 +24,7 @@ Return a single JSON object that follows this schema:
 <schema>
 {schema_text}
 </schema>
+
 Follow these rules:
 
 <rules>
@@ -32,27 +33,15 @@ Follow these rules:
 
 Return only the JSON object, with no other text."""
 
-load_dotenv()
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=os.environ["OPENROUTER_API_KEY"],
-)
-
-response = client.chat.completions.create(
-    model="nvidia/nemotron-3.5-super-vl:free",
-    messages=[{"role": "user", "content": prompt}],
-    temperature=0,
-)
-
-raw = response.choices[0].message.content
+result = call_model("nvidia/nemotron-3.5-super-vl:free", prompt)
+raw = result["text"]
 
 print("--- RAW OUTPUT ---")
 print(raw)
 print("--- END ---")
-print("finish_reason:", response.choices[0].finish_reason)
-print("usage:", response.usage.prompt_tokens, "in,",
-      response.usage.completion_tokens, "out")
-
+print("finish_reason:", result["finish_reason"])
+print("tokens:", result["input_tokens"], "in,", result["output_tokens"], "out")
+print("seconds:", result["seconds"])
 
 try:
     record = PaperRecord.model_validate_json(raw)
