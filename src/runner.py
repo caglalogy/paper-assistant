@@ -8,6 +8,9 @@ from pydantic import ValidationError
 from llm import call_model
 from schema import PaperRecord
 
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
 ABSTRACT_DIR = Path("data/abstracts")
 RULES = Path("data/labeling_rules.md").read_text(encoding="utf-8")
 SCHEMA_TEXT = json.dumps(PaperRecord.model_json_schema(), indent=2)
@@ -65,21 +68,25 @@ def run_one(abstract_id, model, trial=0):
         "attempts": result["attempts"],
         "cached": result["cached"],
     }
-    with open(LOG_FILE, "a", encoding="utf-8") as f:
-        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     return entry
 
 
-def main():
+def main(trial=0, workers=3):
     abstract_ids = sorted(p.stem for p in ABSTRACT_DIR.glob("*.txt"))
-    for abstract_id in abstract_ids:
-        for model in MODELS:
-            entry = run_one(abstract_id, model)
-            print(abstract_id, "|", model, "|",
+    jobs = [(a, m) for a in abstract_ids for m in MODELS]
+
+    start = time.time()
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(run_one, a, m, trial) for a, m in jobs]
+        for future in as_completed(futures):
+            entry = future.result()
+            with open(LOG_FILE, "a", encoding="utf-8") as f:
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            print(entry["abstract_id"], "|", entry["model"], "|",
                   "valid" if entry["valid"] else "INVALID", "|",
                   entry["seconds"], "s |",
                   "cached" if entry["cached"] else "new")
-
+    print("total:", round(time.time() - start, 1), "s")
 
 if __name__ == "__main__":
     main()
