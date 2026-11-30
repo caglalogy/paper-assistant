@@ -65,3 +65,26 @@ No special rules yet. Add them when an abstract forces a decision.
 - 2026-11-28, same abstract: added the `top_methods` field, because
   the most useful information in a comparison paper (which method
   won where) had no place in the schema.
+
+## Open questions
+
+Found while reading the NViT abstract (vit_pruning), 2026-11-30.
+To be decided in Phase 3, after looking at 10-15 abstracts together.
+
+- Baseline is lost. The abstract reports results against three
+  different baselines (DeiT-Base, DeiT Small/Tiny, SWIN-Small), but
+  `Result` has no field for "compared to what". Two rows end up as
+  "parameter reduction 5.1" and "parameter reduction 3.3" on the
+  same dataset and look contradictory. Add a `baseline` field?
+
+- Units are mixed. `value: 2.6` means "2.6x" and `value: 1` means
+  "1%". Both sit in the same field with no unit. Add a `unit` field,
+  or split into separate fields?
+
+- Bounds are lost. "more than 1% accuracy gain" became `value: 1`.
+  Do we need a way to record "at least" and "at most"?
+
+- top_methods and "outperforms prior art". The abstract says "These
+  results outperform prior art by a large margin" but uses no
+  superlative. Under the current rule NViT is not included. Should a
+  claim of beating prior work or being state of the art count?
