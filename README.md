@@ -68,13 +68,51 @@ command-line option for it yet.
 
 The model list is `MODELS` in `src/runner.py`.
 
-## What is not built yet
+## Roadmap
 
-- No grader. Replies are only checked against the schema; nothing
-  compares them to the expected records yet.
-- No test set beyond three abstracts, and only one of them
-  (`rf_interpretation`) has an expected record.
-- One model so far (`nvidia/nemotron-3.5-super-vl:free`).
+The long-term goal is a paper-reading assistant that extracts structured
+facts from abstracts, manages a reading list and answers questions over
+full papers. The work goes in this order: first the evaluation, then the
+agent, then the parts that are easy to skip.
+
+### Done
+
+- [x] Exploratory experiments on tokens, reasoning and consistency
+  ([blog post 1](https://caglasener.substack.com/p/i-asked-an-llm-the-same-question);
+  the scripts are not in this repository)
+- [x] Pydantic schema for the record, used both in the prompt and to
+  validate the output
+- [x] Prompt built from the abstract, the JSON schema and the labeling rules
+- [x] `call_model` with retries and jittered backoff
+- [x] Disk cache keyed by model, prompt, temperature and trial
+- [x] One log line per call in `runs/calls.jsonl`
+- [x] Runner that executes jobs in a thread pool
+- [x] Three abstracts, one hand-written expected record, labeling rules,
+  and a labeling guide with a decision log
+
+Where it stands: replies are checked against the schema but not scored,
+and only one model has been run (`nvidia/nemotron-3.5-super-vl:free`).
+
+### Next: evaluation
+
+- [ ] A test set of 50 recent abstracts with hand-written expected
+  records, split into development and test
+- [ ] Settle the open schema questions in `data/labeling_examples.md`
+  (baseline, units, bounds, what counts as a top method) after labeling
+  10 to 15 abstracts
+- [ ] A grader that compares the output to the expected record in code,
+  with normalization for names and numbers
+- [ ] Repeated trials, confidence intervals and paired comparisons, so
+  that "model A is better than model B" can be defended
+- [ ] Compare several models (planned: 50 abstracts, 3 models, 3 trials
+  each, 450 calls)
+
+### Later: the agent
+
+- [ ] The assistant itself, with its tools exposed through MCP
+- [ ] Evaluate the agent with the same harness
+- [ ] Prompt-injection tests
+- [ ] Trade-offs between cost, speed and quality
 
 ## Blog posts
 
